@@ -13,7 +13,7 @@ O projeto tem duas versões da mesma calculadora:
 |---|---|
 | `calculadora.sh` | Script executável em Bash (versão Linux) |
 | `calculadora.py` | Código em Python |
-| `calculadora.ipynb` | Versão original do código Python em Jupyter Notebook (sem a validação de entrada) |
+| `calculadora.ipynb` | Mesmo código Python em formato Jupyter Notebook |
 | `comandos.txt` | Registro dos comandos Linux usados na atividade (`nano`, `chmod`, `ls -l`) |
 | `.gitattributes` | Garante fim de linha LF nos scripts, para o `.sh` rodar no Linux mesmo se o repositório for clonado no Windows |
 
