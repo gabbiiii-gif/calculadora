@@ -13,7 +13,7 @@ O projeto tem duas versões da mesma calculadora:
 |---|---|
 | `calculadora.sh` | Script executável em Bash (versão Linux) |
 | `calculadora.py` | Código em Python |
-| `calculadora.ipynb` | Mesmo código Python em formato Jupyter Notebook |
+| `calculadora.ipynb` | Versão original do código Python em Jupyter Notebook (sem a validação de entrada) |
 | `comandos.txt` | Registro dos comandos Linux usados na atividade (`nano`, `chmod`, `ls -l`) |
 | `.gitattributes` | Garante fim de linha LF nos scripts, para o `.sh` rodar no Linux mesmo se o repositório for clonado no Windows |
 
@@ -117,7 +117,7 @@ O notebook `calculadora.ipynb` abre no Jupyter, no VS Code ou no Google Colab. E
 
 ## Explicação do código Python
 
-O programa tem quatro partes, todas dentro de um laço de repetição.
+O programa tem quatro partes, todas dentro de um laço de repetição, e uma função auxiliar de validação no topo do arquivo.
 
 ### Laço de repetição: `while True`
 
@@ -131,9 +131,11 @@ while True:
 ### 1. Ler os números: `input` e `int`
 
 ```python
-numero1 = int(input("Digite o primeiro numero: "))
-numero2 = int(input("Digite o segundo numero: "))
+numero1 = ler_inteiro("Digite o primeiro numero: ")
+numero2 = ler_inteiro("Digite o segundo numero: ")
 ```
+
+A função `ler_inteiro` (explicada em [Validação de entrada](#validação-de-entrada-try--except)) faz a leitura com dois comandos:
 
 - `input()` mostra a mensagem e espera o usuário digitar. O valor chega sempre como **texto** (`str`).
 - `int()` converte esse texto para **número inteiro**. Sem a conversão, `"10" + "3"` daria `"103"` (junta os textos) em vez de `13`.
@@ -144,10 +146,10 @@ numero2 = int(input("Digite o segundo numero: "))
 print("\nEscolha a operacao:")
 print("1 - Somar (+)")
 ...
-opcao = int(input("Digite o numero da opcao: "))
+opcao = ler_inteiro("Digite o numero da opcao: ")
 ```
 
-`print()` escreve o menu na tela. O `\n` pula uma linha antes do texto. A escolha do usuário também passa por `int()`, para poder ser comparada com `1`, `2`, `3` e `4`.
+`print()` escreve o menu na tela. O `\n` pula uma linha antes do texto. A escolha do usuário também passa pela `ler_inteiro`, para virar número e poder ser comparada com `1`, `2`, `3` e `4`. Se o usuário digitar texto no menu, o programa pede de novo.
 
 ### 3. Escolher a operação: `if` / `elif` / `else`
 
@@ -186,9 +188,25 @@ if continuar != "s":
 - `!=` significa "diferente de". Qualquer resposta que não seja `s` encerra o programa.
 - `break` sai do `while True` e termina o programa.
 
-### Limitação conhecida
+### Validação de entrada: `try` / `except`
 
-A versão Python não valida a entrada. Se o usuário digitar texto em vez de número, o `int()` gera `ValueError` e o programa para. A versão em Shell resolve isso com a função `eh_numero`, que confere a entrada antes de calcular.
+```python
+def ler_inteiro(mensagem):
+    while True:
+        try:
+            return int(input(mensagem))
+        except ValueError:
+            print("Erro: digite apenas numeros inteiros.")
+```
+
+- `try` tenta converter o que foi digitado com `int()`.
+- Se o valor não for um número inteiro (texto ou decimal, como `4.5`), o `int()` gera `ValueError`. O `except` captura esse erro, mostra a mensagem e o `while True` pergunta de novo.
+- `return` devolve o número válido e encerra a função.
+- A função é usada nas três leituras: os dois números e a opção do menu.
+
+Diferença para o Shell: no Python só o valor errado é pedido de novo. No Shell, se um dos números for inválido, o script volta ao início e pede os dois.
+
+> Histórico: a primeira versão não validava a entrada e o programa parava com `ValueError`. A correção entrou em um commit separado.
 
 ---
 
@@ -206,7 +224,7 @@ As duas versões seguem a mesma lógica. A tabela mostra o equivalente de cada r
 | Divisão inteira | `//` | `/` dentro de `$(( ))` |
 | Minúscula | `.lower()` | `${variavel,,}` |
 | Sair do laço | `break` | `break` |
-| Validar número | não tem | `[[ "$1" =~ ^-?[0-9]+$ ]]` |
+| Validar número | `try` / `except ValueError` | `[[ "$1" =~ ^-?[0-9]+$ ]]` |
 
 Diferença com números negativos: o Python arredonda a divisão para baixo (`-7 // 2` dá `-4`). O Bash descarta a parte decimal (`-7 / 2` dá `-3`).
 
