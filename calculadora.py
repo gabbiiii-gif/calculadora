@@ -4,15 +4,26 @@
 # Uso:   python3 calculadora.py
 # ============================================
 
+# Funcao auxiliar: pede um numero inteiro ate o usuario digitar um valido.
+# O 'try' tenta converter; se o texto nao for um numero inteiro, o int()
+# gera ValueError, o 'except' mostra o erro e o laco pergunta de novo.
+def ler_inteiro(mensagem):
+    while True:
+        try:
+            return int(input(mensagem))
+        except ValueError:
+            print("Erro: digite apenas numeros inteiros.")
+
+
 # A palavra 'while True' cria um LAÇO DE REPETIÇÃO.
 # Isso faz o programa continuar rodando ate o usuario decidir sair.
 while True:
 
     # ---- 1) RECEBER OS NUMEROS COM 'input' ----
-    # O comando 'input' recebe o que o usuario digita (sempre como texto).
-    # O 'int(...)' CONVERTE esse texto para numero INTEIRO (sem casas decimais).
-    numero1 = int(input("Digite o primeiro numero: "))
-    numero2 = int(input("Digite o segundo numero: "))
+    # A funcao 'ler_inteiro' usa o 'input' (que recebe texto) e o 'int(...)'
+    # (que CONVERTE para numero INTEIRO), repetindo se a entrada for invalida.
+    numero1 = ler_inteiro("Digite o primeiro numero: ")
+    numero2 = ler_inteiro("Digite o segundo numero: ")
 
     # ---- 2) MOSTRAR O MENU DE OPERACOES ----
     print("\nEscolha a operacao:")
@@ -21,8 +32,8 @@ while True:
     print("3 - Multiplicar (x)")
     print("4 - Dividir (/)")
 
-    # Aqui recebemos a escolha do usuario e convertemos para inteiro (int).
-    opcao = int(input("Digite o numero da opcao: "))
+    # Aqui recebemos a escolha do usuario, tambem validada como inteiro.
+    opcao = ler_inteiro("Digite o numero da opcao: ")
 
     # ---- 3) CONDICIONAL: decide qual operacao fazer ----
     if opcao == 1:
